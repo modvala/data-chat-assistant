@@ -8,7 +8,7 @@ These are the default rules for this project. Follow them unless the user approv
 - If a change conflicts with a principle, stop. Name the principle and the conflict, and ask the user. Continue only after the user approves. Record the approved exception in [Exceptions](#exceptions).
 - To add, change or retire a principle, get the user's approval first.
 - Do not delete a retired principle. Set its status to **Retired** and give the reason. Do not use its ID again.
-- Customer decisions are in [`docs/requirements/`](requirements/). If a principle and a customer requirement do not agree, the requirement is correct. Tell the user about the difference.
+- The requirements and the Stakeholder decisions are in [`docs/requirements/`](requirements/). If a principle and a requirement do not agree, the requirement is correct. Tell the user about the difference.
 
 ## Scope
 
@@ -29,7 +29,7 @@ Do a bonus feature only when it is cheap and only after the required features ar
 
 ### P3. Mock what is missing, and say so
 
-We create our own report library and manager-to-brand mapping. The Golden Bucket is a bonus (P2), and the prototype does not have it. The customer decisions about access, PII and tools are in [client decisions](requirements/2026-11-12-client-decisions.md). Write all other assumptions in [HLD §3](design/hld.md#3-assumptions-and-starting-values).
+We create our own report library and manager-to-brand mapping. The Golden Bucket is a bonus (P2), and the prototype does not have it. The Stakeholder decisions about access, PII and tools are in [Stakeholder decisions](requirements/decisions.md). Write all other assumptions in [HLD §3](design/hld.md#3-assumptions-and-starting-values).
 
 ## Architecture
 
@@ -218,7 +218,7 @@ Each of the four required features (P1) has automated tests. Examples:
 ### P19. The project runs on a different machine
 
 - uv is the only dependency manager, because the customer prefers it. Use `pyproject.toml` and `uv.lock`. Install with `uv sync`.
-- There is no `requirements.txt` for `pip`. The assignment mentions `pip`, but on 2026-11-16 the Project client confirmed that uv is sufficient.
+- There is no `requirements.txt` for `pip`. The problem statement mentions `pip`, but on 2026-11-16 the Stakeholder confirmed that uv is sufficient.
 - Supply `.env.example`, step-by-step instructions and an example run.
 - Do not hardcode dates. The data is synthetic and it changes.
 
@@ -232,7 +232,7 @@ Each of the four required features (P1) has automated tests. Examples:
 
 ### P25. Each requirement is traceable
 
-A coverage table maps each requirement of the assignment to a design section, the code, a test and a demo scenario. For a requirement that is only in the design, the table says that there is no code.
+A coverage table maps each requirement of the problem statement to a design section, the code, a test and a demo scenario. For a requirement that is only in the design, the table says that there is no code.
 
 ## Exceptions
 

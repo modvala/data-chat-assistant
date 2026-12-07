@@ -4,7 +4,7 @@
 | --- | --- |
 | Covers | The architecture of the full solution: the local prototype and production on GCP. |
 | CLI display | The [CLI design](cli.md) owns the Answer model, the block types and the CLI components. This document links to it and does not repeat it. |
-| Sources | [Technical assignment](../requirements/2026-11-12-client-technical-assignment.md), [Project client decisions](../requirements/2026-11-12-client-decisions.md), [design principles](../design-principles.md), [ADRs](../adr/), [tech stack](../tech-stack.md), [coverage table](../requirements-coverage.md), [glossary](../../CONTEXT.md) |
+| Sources | [Problem statement](../requirements/problem-statement.md), [Stakeholder decisions](../requirements/decisions.md), [design principles](../design-principles.md), [ADRs](../adr/), [tech stack](../tech-stack.md), [coverage table](../requirements-coverage.md), [glossary](../../CONTEXT.md) |
 
 The terms in **bold** at their first use come from the [glossary](../../CONTEXT.md). Each number in this document is an assumption (A1, A2 ...) or a starting value (V1, V2 ...) from [section 3](#3-assumptions-and-starting-values), or it comes from a source.
 
@@ -43,7 +43,7 @@ The terms in **bold** at their first use come from the [glossary](../../CONTEXT.
 
 The non-technical **Executives** of a retail company ask questions about sales data in a chat. The agent makes BigQuery SQL at run time. It runs the SQL in the **Effective scope** of the Executive. It gives an **Answer** with analysis and **Action items**. On request, it keeps an analysis as a **Saved Report**.
 
-This document is deliverables 1 and 2 of the [technical assignment](../requirements/2026-11-12-client-technical-assignment.md): the architecture diagrams and the detailed technical explanation. It has two levels (P4):
+This document is deliverables 1 and 2 of the [problem statement](../requirements/problem-statement.md): the architecture diagrams and the detailed technical explanation. It has two levels (P4):
 
 - The **logical architecture** (sections 4–17) names no vendor. It is the same for the prototype and for production. The prototype builds a part of it. The [coverage table](../requirements-coverage.md) shows which parts.
 - The **physical architecture** (sections 18–20) names the GCP services for production and the local parts for the prototype.
@@ -84,31 +84,31 @@ The acceptance criteria (AC) are in the [coverage table](../requirements-coverag
 ### 2.3 Constraints
 
 - The data is `bigquery-public-data.thelook_ecommerce`, with the tables `orders`, `order_items`, `products` and `users`. The connection is read-only. We cannot put row access policies on a public dataset.
-- OpsFleet prefers a recent Gemini model and tests with Gemini (P7). The prototype uses the Gemini API free tier, so the rate limits are low.
+- The preferred LLM is a recent Gemini model (P7). The prototype uses the Gemini API free tier, so the rate limits are low.
 - The prototype has a CLI chat interface. It runs on a different machine with setup instructions.
-- The assignment takes 6–12 hours. The design is more important than bonus code (P2).
+- The first version had a time box of 6–12 hours. The design is more important than bonus code (P2).
 - Google ADK runs the **Agent loop** as a thin adapter (ADR 0003). Before this project, we had no experience with ADK.
-- The [Project client decisions](../requirements/2026-11-12-client-decisions.md) fix the access rule (brand only), the PII rule (`user_id` is permitted) and the tool preference (uv).
+- The [Stakeholder decisions](../requirements/decisions.md) fix the access rule (brand only), the PII rule (`user_id` is permitted) and the tool preference (uv).
 
 ## 3. Assumptions and starting values
 
-OpsFleet did not give the facts and the figures in this section. We selected them, and we say so (P3). The body of this document refers to them by ID. A row with "OpsFleet confirms" needs a confirmation before production. [Section 27](#27-open-questions) lists these confirmations.
+The requirements do not give the facts and the figures in this section. We selected them, and we say so (P3). The body of this document refers to them by ID. A row with "Stakeholder confirms" needs a confirmation before production. [Section 27](#27-open-questions) lists these confirmations.
 
 ### 3.1 Assumptions
 
 | ID | Assumption | Basis | Owner |
 | --- | --- | --- | --- |
-| A1 | The access mapping is our decision: `executives.json` in the prototype, one BigQuery access table in production. | The dataset has no mapping. OpsFleet lets us select the form. | Design team |
-| A2 | We make our own Golden Bucket: 2–3 Trios in the prototype, from the questions of the assignment. | The assignment calls the bucket "theoretical". | Design team |
-| A3 | We make our own Saved Reports library. | The assignment supplies no library. | Design team |
+| A1 | The access mapping is our decision: `executives.json` in the prototype, one BigQuery access table in production. | The dataset has no mapping. The Stakeholder decisions let us select the form. | Design team |
+| A2 | We make our own Golden Bucket: 2–3 Trios in the prototype, from the questions of the problem statement. | The problem statement calls the bucket "theoretical". | Design team |
+| A3 | We make our own Saved Reports library. | The problem statement supplies no library. | Design team |
 | A4 | "Client X" in a delete request means a Customer. Each Saved Report records the IDs of the Customers that it mentions, and the delete matches on these IDs. For a name, the agent asks for the Customer ID. | The dataset has Customers, not other parties. | Design team |
-| A5 | The CLI is the channel for Executives also in production. It calls the Turn API through IAP. | The assignment asks for a CLI (P20). | OpsFleet confirms |
-| A6 | The Executives have company Google identities, so IAP can sign them in. | IAP needs Google identities. OpsFleet did not name its identity provider. | OpsFleet confirms |
-| A7 | Saved Reports by email go only to addresses in the company e-mail domain. | The assignment names email only as an extension, with no rule. | OpsFleet confirms |
+| A5 | The CLI is the channel for Executives also in production. It calls the Turn API through IAP. | The problem statement asks for a CLI (P20). | Stakeholder confirms |
+| A6 | The Executives have company Google identities, so IAP can sign them in. | IAP needs Google identities. The requirements name no identity provider. | Stakeholder confirms |
+| A7 | Saved Reports by email go only to addresses in the company e-mail domain. | The problem statement names email only as an extension, with no rule. | Stakeholder confirms |
 | A8 | The **Undo window** is 24 hours. | AC-R3.3 asks for an Undo window, but gives no length. | Design team |
 | A9 | The prototype has no real sign-in. `--executive <id>` selects the Executive from `executives.json`. | The prototype has no real Executives. | Design team |
-| A10 | The prototype can use the Gemini API free tier. On the free tier, Google can use the prompts and the responses to improve its products. Reviewers use their own API key. On the free tier, `gemini-3.8-flash` often answers "high demand"; the agent then retries and uses the backup model. | The dataset is public and synthetic. | Design team |
-| A11 | A row list of Customers that shows age, gender, state or city gets a refusal `pii`, also with no filter on these columns. A demographic aggregate is permitted. | The client decisions block row lists filtered by attributes such as age. We block them also with no filter. | Design team |
+| A10 | The prototype can use the Gemini API free tier. On the free tier, Google can use the prompts and the responses to improve its products. Each developer uses an own API key. On the free tier, `gemini-3.8-flash` often answers "high demand"; the agent then retries and uses the backup model. | The dataset is public and synthetic. | Design team |
+| A11 | A row list of Customers that shows age, gender, state or city gets a refusal `pii`, also with no filter on these columns. A demographic aggregate is permitted. | The Stakeholder decisions block row lists filtered by attributes such as age. We block them also with no filter. | Design team |
 | A12 | The conversation context keeps the earlier answered Turns in full and a handle for each earlier query, within the conversation limit of V18. There is no LLM summary of older Turns. A refused Turn does not come back into the context. | No rule is given. V18 sets the size. | Design team |
 | A13 | After the second failed SQL correction, the Executive gets an error notice, not a refusal `budget`. When an earlier query of the Turn returned rows, the Executive gets an Answer from those rows. The trace records a budget stop. | No rule is given for a failed correction. | Design team |
 | A14 | When the intent classifier fails, the message goes on as an analysis question. The SQL guard and the Output guard still check each query and each Answer. | No rule is given for a classifier failure. | Design team |
@@ -119,10 +119,10 @@ These values are configuration (P17), not requirements. Tune them with the eval 
 
 | ID | Value | Basis |
 | --- | --- | --- |
-| V1 | First progress event in less than 2 s. Analysis Answer: p50 less than 15 s, p95 less than 45 s. Report Answer: not more than 90 s. | No target is given. OpsFleet confirms. |
-| V2 | Availability 99.5 % in working hours | No target is given. OpsFleet confirms. |
-| V3 | 10–50 Executives | No load figure is given. OpsFleet confirms. |
-| V4 | 1 000 Turns each day | No load figure is given. OpsFleet confirms. |
+| V1 | First progress event in less than 2 s. Analysis Answer: p50 less than 15 s, p95 less than 45 s. Report Answer: not more than 90 s. | No target is given. Stakeholder confirms. |
+| V2 | Availability 99.5 % in working hours | No target is given. Stakeholder confirms. |
+| V3 | 10–50 Executives | No load figure is given. Stakeholder confirms. |
+| V4 | 1 000 Turns each day | No load figure is given. Stakeholder confirms. |
 | V5 | Peak: 10 Turns at the same time | Estimate from V3 and V4. |
 | V6 | About 4 LLM calls and 25 k LLM tokens for each Turn | Estimate. Check it with traces. |
 | V7 | Turn budget: 8 LLM calls, 60 k LLM tokens, 1 GB for each query, 2 GB for each Turn, 90 s wall time | AC-R5.3 asks for budgets with no values. |
@@ -130,10 +130,10 @@ These values are configuration (P17), not requirements. Tune them with the eval 
 | V9 | Timeouts: LLM call 30 s, BigQuery job 60 s, request 120 s | P15. The request timeout is longer than the wall time of V7. |
 | V10 | Circuit breaker: opens after 5 failures in 60 s, tries again after 30 s | EX.3 asks for a circuit breaker with no values. |
 | V11 | Pending confirmation TTL: 5 minutes | AC-R3.1 asks for a TTL, but gives no length. |
-| V12 | Purge of soft-deleted Saved Reports after 30 days | No retention rule is given. OpsFleet confirms. |
-| V13 | Sessions kept 90 days | No retention rule is given. OpsFleet confirms. |
-| V14 | Audit log kept 1 year | No retention rule is given. OpsFleet confirms. |
-| V15 | Cloud Trace keeps spans 30 days. The BigQuery copy of the logs keeps 3 months. | Cloud Trace retention. OpsFleet confirms the log copy. |
+| V12 | Purge of soft-deleted Saved Reports after 30 days | No retention rule is given. Stakeholder confirms. |
+| V13 | Sessions kept 90 days | No retention rule is given. Stakeholder confirms. |
+| V14 | Audit log kept 1 year | No retention rule is given. Stakeholder confirms. |
+| V15 | Cloud Trace keeps spans 30 days. The BigQuery copy of the logs keeps 3 months. | Cloud Trace retention. Stakeholder confirms the log copy. |
 | V16 | Executive profiles kept until the Executive leaves | Starting value. |
 | V17 | Trio retrieval: top 3 Trios over a similarity threshold | AC-R1.1 asks for top-k. |
 | V18 | Context limits: Persona 2 k, Executive profile 0.5 k, schema 2 k, Metric catalog 1 k, Trios 3 k and conversation 6 k LLM tokens. 50 result rows to the LLM. | Starting value. |
@@ -145,7 +145,7 @@ These values are configuration (P17), not requirements. Tune them with the eval 
 | V24 | Alert: p95 latency more than 45 s in 1 hour | From V1. |
 | V25 | The other alerts in the Alert column of [section 16.2](#162-metrics) | Starting value. |
 | V26 | Cloud Run: concurrency 20, minimum 1 instance. The CPU allocation is open. | A Turn waits on I/O most of the time. [Section 27](#27-open-questions). |
-| V27 | Default churn: 90 days with no order (`churn_90d`) | The dataset has no definition (ADR 0007). OpsFleet confirms. |
+| V27 | Default churn: 90 days with no order (`churn_90d`) | The dataset has no definition (ADR 0007). Stakeholder confirms. |
 | V28 | The dataset is smaller than 1 GB. Most queries scan less than 100 MB. The data refreshes each day. | Secondary sources (about 539 MB as CSV). Not verified: check it with dry runs. |
 | V29 | Prices for the "cost for each Turn" metric: $0.0005 for each 1 k LLM tokens, $6.25 for each TiB that BigQuery scans | Starting values, not quotes. The prototype uses the free tiers. Change them to the contract prices. |
 
@@ -594,7 +594,7 @@ The validator parses the SQL with sqlglot into an AST. It uses an allowlist, not
 | Only one `SELECT` statement. No DML, DDL, scripts or more than one statement. | The database is read-only, and we keep it so. | Typed reason to the LLM: not read-only |
 | Only the three scoped views: `scoped_order_items`, `scoped_orders`, `scoped_customers`. No raw tables. | The Brand scope rewrite needs the scoped views. | Typed reason to the LLM: raw table |
 | Only allowlisted columns. `SELECT *` expands to the allowlist before the check. Aliases and expressions resolve to their source columns. | Catches `SELECT *`, `CONCAT(first_name, ...)` and aliases. | Refusal `pii` for a PII column |
-| No PII columns: `first_name`, `last_name`, `email`, `street_address`, `postal_code`, `latitude`, `longitude`, `user_geom`. They are not in the views. | Only `user_id` can identify a Customer (Project client decisions). | Refusal `pii` |
+| No PII columns: `first_name`, `last_name`, `email`, `street_address`, `postal_code`, `latitude`, `longitude`, `user_geom`. They are not in the views. | Only `user_id` can identify a Customer (Stakeholder decisions). | Refusal `pii` |
 | A brand literal in a filter must be in the Brand scope. | A clear refusal, not a silent empty result. | Refusal `scope` |
 | No row list of Customers with a filter or a group on age, gender, state or city. | These attributes act as quasi-identifiers (P9). | Refusal `pii`, with an aggregate as the alternative |
 | The code adds `LIMIT 50` if it is missing, and lowers a larger `LIMIT` (V19). | Caps the rows to the LLM. | No block |
@@ -657,7 +657,7 @@ flowchart LR
 | Agent side | BigQuery IAM of the service identity: read-only on the public dataset | Layer 1: our code (the SQL guard and the Brand scope rewrite) |
 | Executive side | Our rewrite, with the brands from `executives.json` | Layer 2: BigQuery runs the query as the Executive. A row access policy uses `SESSION_USER()` and a subquery on the access table. |
 | Data | The public dataset | Our curated copy. A row access policy needs a table that we own. A scheduled copy refreshes it each day (V28). |
-| Threshold view | Over the public table, in the reviewer's project (ADR 0005) | Over the curated copy |
+| Threshold view | Over the public table, in the developer's project (ADR 0005) | Over the curated copy |
 
 - The service account has no read access to the curated sales tables. Thus a query cannot run without the identity of the Executive.
 - The documented limits of this policy form apply: 100 MB for the subquery, and no data masking on the same table.
@@ -934,11 +934,11 @@ erDiagram
 
 ### 11.2 Where the data lives
 
-No store holds PII from the warehouse. A Saved Report records only Customer IDs (`user_id`), which the Project client decisions permit.
+No store holds PII from the warehouse. A Saved Report records only Customer IDs (`user_id`), which the Stakeholder decisions permit.
 
 | Data | Prototype | Production | Retention |
 | --- | --- | --- | --- |
-| Sales data | Public dataset, through the scoped views, and one threshold view in the reviewer's project | Curated copy in BigQuery with row access policies and threshold views | The source system |
+| Sales data | Public dataset, through the scoped views, and one threshold view in the developer's project | Curated copy in BigQuery with row access policies and threshold views | The source system |
 | Access mapping (A1) | `executives.json` | One BigQuery access table, also read by the row access policies | Until changed |
 | Sessions, Turns, pending confirmations | In memory, behind `SessionStore` | Firestore | Sessions 90 days (V13). A pending confirmation until it is confirmed, cancelled or expired (V11). |
 | Saved Reports, Customer IDs, delete batches | SQLite | Firestore | Until deleted, then a purge after 30 days (V12) |
@@ -1338,7 +1338,7 @@ How the judge checks that an Answer replies to the intent:
 ### 18.1 Why GCP
 
 1. The data is already in BigQuery. We copy no data from one cloud to a different cloud.
-2. OpsFleet prefers Gemini. Gemini on Vertex AI runs in the same project, inside the same security perimeter.
+2. The preferred LLM is Gemini. Gemini on Vertex AI runs in the same project, inside the same security perimeter.
 3. Google identities sign in at IAP, and the same identities run the queries in BigQuery. We write no login code.
 4. Cloud Run and Firestore need no servers to operate. BigQuery `VECTOR_SEARCH` keeps the Trio index in the warehouse, so we need no separate vector database.
 
@@ -1431,7 +1431,7 @@ The prototype uses the same core with local adapters. It is one CLI process.
 
 ```mermaid
 flowchart LR
-    subgraph MACH["Reviewer machine, one process"]
+    subgraph MACH["Developer machine, one process"]
         CLI["CLI<br/>Typer and Rich"] --> TA[Turn API]
         TA --> CORE[Core]
         CORE --> ADK[ADK adapter]
@@ -1450,7 +1450,7 @@ flowchart LR
 | Agent loop | Google ADK, as a thin adapter (ADR 0003). |
 | LLM | `gemini-3.8-flash`, fallback `gemini-3.5-flash-lite`, from the configuration. |
 | SQL guard | sqlglot with the BigQuery dialect. |
-| Warehouse | The public dataset, plus a threshold view in the reviewer's project (`uv run setup-bq`). |
+| Warehouse | The public dataset, plus a threshold view in the developer's project (`uv run setup-bq`). |
 | Stores | The local adapters of [section 4.4](#44-ports). |
 | Tracer | OpenTelemetry SDK with a JSONL exporter. `/trace` reads the file. |
 
@@ -1459,8 +1459,8 @@ Cost of the prototype: $0.
 | Part | Free tier | Limit | Cost |
 | --- | --- | --- | --- |
 | LLM | Gemini API free tier, with a key from Google AI Studio | Low rate limits. Google can use the prompts and the responses to improve its products (A10). | $0 |
-| Warehouse | BigQuery sandbox | 1 TB of free query compute each month (technical assignment). The dataset is smaller than 1 GB (V28). | $0 |
-| Stores and traces | Local files: SQLite, JSON, JSONL | The disk of the reviewer's machine | $0 |
+| Warehouse | BigQuery sandbox | 1 TB of free query compute each month (problem statement). The dataset is smaller than 1 GB (V28). | $0 |
+| Stores and traces | Local files: SQLite, JSON, JSONL | The disk of the developer's machine | $0 |
 
 Setup: `uv sync`, copy `.env.example` to `.env`, `scripts/setup-gcp.sh` (a project in the BigQuery sandbox and the read-only service account `dca-agent`), `gcloud auth application-default login --impersonate-service-account=dca-agent@<project>.iam.gserviceaccount.com`, `uv run setup-bq`, `uv run chat --executive <id>` (P19). There is no service account key file.
 
@@ -1569,7 +1569,7 @@ The decisions that are hard to change have an ADR (P18).
 | IAP sign-in and the BigQuery token of the Executive | `--executive <id>` from `executives.json` (A9) | No real Executives. The Brand scope logic is the same. |
 | Row access policies as the Executive on a curated copy | Brand scope rewrite only; BigQuery IAM covers the service side | We cannot put policies on a public dataset. |
 | Firestore, stateless instances | Sessions in memory; Saved Reports and the audit log in SQLite (`data/dca_reports.sqlite`), behind the same ports | One CLI process. The ports keep the core the same (P21). |
-| Gemini on Vertex AI | Gemini API free tier (A10) | The data is public and synthetic. Reviewers use their own key. |
+| Gemini on Vertex AI | Gemini API free tier (A10) | The data is public and synthetic. Each developer uses an own key. |
 | Model Armor and Sensitive Data Protection | Rules in our code | Our own layers are the main protection. The managed layers are extra. |
 | Cloud Trace, Logging, Monitoring | JSONL file (`data/dca_traces.jsonl`) and `/trace` | The same spans and attributes. |
 | Versioned Golden Bucket with review, `VECTOR_SEARCH` and metric tags | None | Trio retrieval is a bonus that is not built. The design shows the update loop. |
@@ -1606,12 +1606,12 @@ The decisions that are hard to change have an ADR (P18).
 | 4 | Which Cloud Run CPU allocation do we need? | The server-sent events and the work after each Turn can need CPU outside a request. | Design team | Test: measure the latency and the cost at the peak of V5. |
 | 5 | How does the Executive profile learn in production? | V21 fixes no logic and no numbers. | Design team | Test: a pairwise UX test and the online signals before the release. |
 | 6 | When can a query run on a real intersection of two identities? | BigQuery has no mechanism today. | Design team | Fallback: the two layers of ADR 0001. |
-| 7 | Does OpsFleet accept the latency, availability and load values? | V1–V4 are assumptions. | OpsFleet | Fallback: the starting values. |
-| 8 | Does OpsFleet accept the retention periods? | V12–V15 are assumptions. | OpsFleet | Fallback: the starting values. |
-| 9 | Is `churn_90d` the default churn? | V27 is an assumption. | OpsFleet | Fallback: `churn_90d`. |
-| 10 | Do the Executives have Google identities for IAP? | A6 is an assumption. | OpsFleet | Test: sign in one Executive through IAP. |
-| 11 | Which company e-mail domain can receive Saved Reports? | A7 is an assumption. | OpsFleet | Fallback: the email tool stays design only. |
-| 12 | Is the CLI also the production channel? | A5 is an assumption. | OpsFleet | Fallback: a web chat on the same Turn API (P20). |
+| 7 | Does the Stakeholder accept the latency, availability and load values? | V1–V4 are assumptions. | Stakeholder | Fallback: the starting values. |
+| 8 | Does the Stakeholder accept the retention periods? | V12–V15 are assumptions. | Stakeholder | Fallback: the starting values. |
+| 9 | Is `churn_90d` the default churn? | V27 is an assumption. | Stakeholder | Fallback: `churn_90d`. |
+| 10 | Do the Executives have Google identities for IAP? | A6 is an assumption. | Stakeholder | Test: sign in one Executive through IAP. |
+| 11 | Which company e-mail domain can receive Saved Reports? | A7 is an assumption. | Stakeholder | Fallback: the email tool stays design only. |
+| 12 | Is the CLI also the production channel? | A5 is an assumption. | Stakeholder | Fallback: a web chat on the same Turn API (P20). |
 
 ## 28. Requirement map
 

@@ -32,14 +32,14 @@ Use this map in step 1 to find the pages that a changed file affects.
 
 ## Home (`index.md`)
 
-**Reader:** all three readers. Page type: a product landing page. **Sources:** `docs/requirements/2026-11-12-client-technical-assignment.md` (the 8 topics to cover), `docs/design/hld.md` §23 and §26 (designed extensions), `docs/requirements-coverage.md` (badges), `docs/design/hld.md` (§1, §4.1, §8, §10, §12–§18), `docs/design/cli.md` (Answer model, Accessibility), `docs/site/demo-tour.md` (scenario anchors), the code on `main`.
+**Reader:** all three readers. Page type: a product landing page. **Sources:** `docs/requirements/problem-statement.md` (the 8 topics to cover), `docs/design/hld.md` §23 and §26 (designed extensions), `docs/requirements-coverage.md` (badges), `docs/design/hld.md` (§1, §4.1, §8, §10, §12–§18), `docs/design/cli.md` (Answer model, Accessibility), `docs/site/demo-tour.md` (scenario anchors), the code on `main`.
 
-**Out:** requirement IDs, labels of the assignment, setup steps, and links to the detailed docs except the footer.
+**Out:** requirement IDs, labels of the requirements, setup steps, and links to the detailed docs except the footer.
 
 Outline:
 
 1. **Hero:** one to three sentences on what the product is and for whom. Then one example question in a `text` block, and a full example Answer in a second `text` block, in the layout that the CLI really draws (`src/dca/cli/render.py`; where it differs from `cli.md`, the code wins): a title, a KPI row, two or three findings, Action items with a metric to watch, and the provenance line. The figures and the brand names are invented but realistic, so that the Answer looks real. Use "last quarter" and "Q2", not a year or a date. Put one line under it: "An example with invented figures."
-2. **At a glance:** one table with one row for each of the 8 topics of the assignment, the core chat and the terminal chat (CLI), in the order of the feature sections. Columns: "Feature" (its known name, such as "Tracing and metrics" or "Golden Bucket"), "How it works" (one short line on the solution, for example "OpenTelemetry trace for each question, `/trace` and a metrics command"), and the badge. No requirement IDs.
+2. **At a glance:** one table with one row for each of the 8 topics of the problem statement, the core chat and the terminal chat (CLI), in the order of the feature sections. Columns: "Feature" (its known name, such as "Tracing and metrics" or "Golden Bucket"), "How it works" (one short line on the solution, for example "OpenTelemetry trace for each question, `/trace` and a metrics command"), and the badge. No requirement IDs.
 3. **Feature sections**, in this order. Each section has a short positive headline, a badge (see Badges), two or three sentences (what you get, then one sentence on how the technical solution does it), a small Mermaid diagram only when it says more than the text, and at most one link: "See it in the demo", to the Demo tour scenario that shows the feature best. A setup feature, such as Docker, links to its section of Get started in place of a scenario.
 
    | Headline | Covers | What to show |
@@ -66,7 +66,7 @@ Outline:
 
 ## How it works (`how-it-works.md`)
 
-**Reader:** reviewers and engineers. **Sources:** `docs/design/hld.md` §4.1, §6.1, §8.1, §18, §19; `docs/tech-stack.md`. Page type: an architecture doc.
+**Reader:** engineers. **Sources:** `docs/design/hld.md` §4.1, §6.1, §8.1, §18, §19; `docs/tech-stack.md`. Page type: an architecture doc.
 
 **Out:** ports, code layers, the SQL rules, the Turn API, the progress events and all values (limits, budgets, model IDs).
 
@@ -79,7 +79,7 @@ Outline: four diagrams. Each one has a section with a sentence before the diagra
 
 ## Key decisions (`decisions.md`)
 
-**Reader:** reviewers and engineers. **Sources:** `docs/design/hld.md` §24, `docs/adr/*`.
+**Reader:** engineers. **Sources:** `docs/design/hld.md` §24, `docs/adr/*`.
 
 **Out:** the full trade-off text and the consequences of the ADRs. Link to them.
 
@@ -94,7 +94,7 @@ The page intro has one link to HLD §24, and a short "Words on this page" list t
 
 ## Get started (`get-started.md`)
 
-**Reader:** a reviewer or an engineer who runs the prototype. An Executive does not install anything. **Sources:** `pyproject.toml`, `.env.example`, `scripts/setup-gcp.sh`, `src/dca/setup_bq.py`, `compose.yaml`, `docker/*`, `config/defaults.toml`, `tests/test_live.py`, the `--help` output of the commands. Page type: a quick start.
+**Reader:** an engineer who runs the prototype. An Executive does not install anything. **Sources:** `pyproject.toml`, `.env.example`, `scripts/setup-gcp.sh`, `src/dca/setup_bq.py`, `compose.yaml`, `docker/*`, `config/defaults.toml`, `tests/test_live.py`, the `--help` output of the commands. Page type: a quick start.
 
 **Out:** the design, and the reasons for the tools. Link to How it works and Key decisions.
 
@@ -105,7 +105,7 @@ Outline, in this order: prerequisites; install with `uv sync` (uv is the only de
 
 ## Demo tour (`demo-tour.md`)
 
-**Reader:** reviewers. **Sources:** the Must ACs of `docs/requirements-coverage.md`, the CLI, `src/dca/core/messages.py`, `src/dca/app/turn_api.py`.
+**Reader:** engineers who want to see the features. **Sources:** the Must ACs of `docs/requirements-coverage.md`, the CLI, `src/dca/core/messages.py`, `src/dca/app/turn_api.py`.
 
 **Out:** the setup steps (link to Get started) and the design of each feature (link to Home).
 
@@ -123,7 +123,7 @@ Outline, in this order: prerequisites; install with `uv sync` (uv is the only de
 Sections, each with short examples that you can copy:
 
 1. Start a session (prototype: `uv run chat --executive <id>`; production: sign-in through IAP).
-2. Ask a question: suggested topics from the assignment, and follow-up questions.
+2. Ask a question: suggested topics from the problem statement, and follow-up questions.
 3. Read an Answer: KPI rows, tables, charts, Action items, the provenance line, and why the figures come from queries and not from the LLM text.
 4. When the agent says no: the refusal reasons in plain words, and what to do.
 5. Reports: save, list, delete with a confirmation, and undo.

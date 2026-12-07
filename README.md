@@ -20,3 +20,7 @@ A CLI chat agent for the Executives of a retail company. An Executive asks a que
 - [Architecture decision records](docs/adr/)
 - [Design principles](docs/design-principles.md)
 - [Glossary](CONTEXT.md)
+
+## Origin
+
+This project started from a take-home brief by OpsFleet. I now develop it as a personal project.

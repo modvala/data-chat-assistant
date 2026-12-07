@@ -21,9 +21,9 @@ _Avoid_: Brand owner
 **CEO**:
 The Executive who can analyze all data, with no brand limit. The CEO also owns the Persona.
 
-**Project client**:
-The company that ordered this project: OpsFleet. It sets the requirements and makes the decisions that the design cannot make alone.
-_Avoid_: Customer, client (alone)
+**Stakeholder**:
+The owner of the requirements at the retail company. The Stakeholder makes the decisions that the design cannot make alone.
+_Avoid_: Customer, client, Project client
 
 ### Access
 

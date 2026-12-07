@@ -1,4 +1,4 @@
-# The image of the CLI for a reviewer (#40). It is not the image of the hosted mode (#5).
+# The image of the CLI for a developer (#40). It is not the image of the hosted mode (#5).
 # It contains the app and the Google Cloud CLI, so the host needs only Docker.
 # Build and run it with compose.yaml: docker compose run --rm dca <command>.
 FROM ghcr.io/astral-sh/uv:0.12.24-python3.12-trixie-slim

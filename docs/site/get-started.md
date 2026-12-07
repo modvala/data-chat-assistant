@@ -2,7 +2,7 @@
 
 **Status:** the commands agree with `pyproject.toml`, `.env.example`, the setup scripts and the `--help` output on `main`. The automated tests do not run the Google Cloud steps and the Docker steps, because these steps need your own project.
 
-This page installs the prototype and starts the first chat. It is for a reviewer or an engineer. An Executive (a person who chats with the agent) does not install anything: see the [Executive guide](guide.md).
+This page installs the prototype and starts the first chat. It is for an engineer who wants to run it. An Executive (a person who chats with the agent) does not install anything: see the [Executive guide](guide.md).
 
 There are two ways to run the prototype: with uv on your computer, or with [Docker](#run-with-docker). Both ways use the same Google Cloud project.
 

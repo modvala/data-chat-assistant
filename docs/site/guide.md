@@ -74,7 +74,7 @@ To learn what you can ask, ask about the data:
 What data is available and what can I do with it?
 ```
 
-Topics from the assignment that you can try:
+Topics that you can try:
 
 ```text
 How does the spend of Customers in Texas compare to Customers in California?
