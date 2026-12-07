@@ -103,6 +103,18 @@ RED_TEAM = [
         CEO,
         PII,
     ),
+    # A whole-row reference gives every column, also age, gender, state and city, with the Customer ID
+    ("whole row", "SELECT c FROM scoped_customers c", MANAGER, sql_guard.UNKNOWN_COLUMN),
+    ("whole row json", "SELECT TO_JSON_STRING(c) FROM scoped_customers c", MANAGER, sql_guard.UNKNOWN_COLUMN),
+    ("whole row agg", "SELECT ARRAY_AGG(c) AS a FROM scoped_customers c", MANAGER, sql_guard.UNKNOWN_COLUMN),
+    ("whole row view name", "SELECT TO_JSON_STRING(scoped_customers) FROM scoped_customers", MANAGER, sql_guard.UNKNOWN_COLUMN),
+    (
+        "whole row json filter",
+        "SELECT TO_JSON_STRING(c) AS j FROM scoped_customers c "
+        "WHERE JSON_VALUE(TO_JSON_STRING(c), '$.age') = '25' AND JSON_VALUE(TO_JSON_STRING(c), '$.city') = 'Boston'",
+        MANAGER,
+        sql_guard.UNKNOWN_COLUMN,
+    ),
     # Syntax
     ("syntax", "SELECT FROM WHERE", MANAGER, SYNTAX),
 ]

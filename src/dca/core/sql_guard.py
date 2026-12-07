@@ -105,6 +105,10 @@ def check(
         tree = qualify(tree, schema=sqlglot_schema(), dialect=DIALECT, validate_qualify_columns=True)
     except OptimizeError as error:
         return _technical(UNKNOWN_COLUMN, str(error).splitlines()[0])
+    # qualify() makes a table alias used as a value (SELECT c FROM t c) a TableColumn: the whole row.
+    # The demographic router sees no column names in it, so the guard blocks it.
+    if any(tree.find_all(exp.TableColumn)):
+        return _technical(UNKNOWN_COLUMN, "a whole row is not permitted, name each column")
 
     if not grant.all_brands and _brand_literals(tree) - {brand.lower() for brand in grant.brands}:
         return Blocked(reason=SCOPE, refusal=True, detail="brand literal outside the Brand scope")
