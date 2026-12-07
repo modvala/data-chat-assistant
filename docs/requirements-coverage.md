@@ -1,6 +1,6 @@
 # Requirements coverage
 
-This page maps each requirement of the [technical assignment](requirements/2026-11-12-client-technical-assignment.md) to its acceptance criteria (AC), the design section, the code, the test and the demo scenario (P25). Requirements R1–R8 are Requirements 1–8 of the assignment.
+This page maps each requirement of the [problem statement](requirements/problem-statement.md) to its acceptance criteria (AC), the design section, the code, the test and the demo scenario (P25). Requirements R1–R8 are Requirements 1–8 of the problem statement.
 
 ## How to read this page
 
@@ -10,7 +10,7 @@ This page maps each requirement of the [technical assignment](requirements/2026-
 | **Bonus** | Code only after all Must ACs pass (P2). | A test or a demo scenario. |
 | **Design** | Only in the design documents. | A design section. There is no code. |
 
-A Code, Test or Demo column stays empty ("—") when the work does not exist. The [live tests](../tests/test_live.py) run only with `--live` against the reviewer's project.
+A Code, Test or Demo column stays empty ("—") when the work does not exist. The [live tests](../tests/test_live.py) run only with `--live` against the developer's project.
 
 ## Core chat (P1)
 
@@ -24,7 +24,7 @@ A Code, Test or Demo column stays empty ("—") when the work does not exist. Th
 | --- | --- | --- | --- | --- | --- | --- |
 | AC-R1.1 | At query time, Trio retrieval finds the top-k Trios that are close to the question, and the agent puts them into the context. The Answer shows the IDs of the Trios that it used (P22). If the prototype gets Trio retrieval, it uses embeddings only (ADR 0007). Production also filters by metric tags. | Bonus | [HLD 12](design/hld.md#12-knowledge-golden-bucket-and-metric-catalog) | — | — | — |
 | AC-R1.2 | The design shows the update loop: candidate → analyst review → tag → index (P13), with versions for Trios and a retirement of old Trios. | Design | [HLD 12](design/hld.md#12-knowledge-golden-bucket-and-metric-catalog) | — | — | — |
-| AC-R1.3 | The prototype has 2–3 Trios, made from the example questions of the assignment, and cites them in Answers. | Bonus | [HLD 12](design/hld.md#12-knowledge-golden-bucket-and-metric-catalog) | — | — | — |
+| AC-R1.3 | The prototype has 2–3 Trios, made from the example questions of the problem statement, and cites them in Answers. | Bonus | [HLD 12](design/hld.md#12-knowledge-golden-bucket-and-metric-catalog) | — | — | — |
 
 ## R2. Safety & PII Masking
 

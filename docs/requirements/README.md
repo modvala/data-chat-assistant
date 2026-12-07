@@ -1,6 +1,6 @@
-# Customer requirements
+# Requirements
 
-This folder holds the customer requirement documents. Keep their text as the customer wrote it.
+This folder holds the requirements of the project. They are the source of truth for what the project must do.
 
-- [Technical assignment](2026-11-12-client-technical-assignment.md)
-- [Client decisions](2026-11-12-client-decisions.md)
+- [Problem statement](problem-statement.md)
+- [Stakeholder decisions](decisions.md)

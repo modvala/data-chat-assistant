@@ -29,7 +29,7 @@ The prototype and production use the same agent code. Only the stores and the se
 
 ### In the prototype
 
-Look at the local files that take the place of the cloud stores, in one process on the computer of the reviewer.
+Look at the local files that take the place of the cloud stores, in one process on your computer.
 
 ```mermaid
 flowchart LR

@@ -33,4 +33,4 @@ What the spike also showed:
 
 - **LangGraph**: closest to our experience, but weaker GCP story.
 - **PydanticAI inside ADK**: two frameworks, two sets of concepts and two upgrade cycles, for no gain.
-- **Plain `google-genai` first, ADK later**: double work in a 6–12 hour assignment.
+- **Plain `google-genai` first, ADK later**: double work in a first version with a 6–12 hour time box.

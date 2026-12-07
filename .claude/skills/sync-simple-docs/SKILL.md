@@ -5,7 +5,7 @@ description: Sync the simple docs in docs/site/ (the GitHub Pages site) with the
 
 # Sync the simple docs
 
-`docs/site/` is the GitHub Pages site: the **landing page** of the product. Its readers are OpsFleet reviewers (first), engineers who want a quick look (second) and Executives (third). The tone is "look what we built": features and what the reader gets, not a report on the assignment. The detailed docs stay on github.com and are the source of truth (P24 in `docs/design-principles.md`).
+`docs/site/` is the GitHub Pages site: the **landing page** of the product. Its readers are engineers who want a quick look (first), engineers who run the prototype (second) and Executives (third). The tone is "look what we built": features and what the reader gets, not a report on the requirements. The detailed docs stay on github.com and are the source of truth (P24 in `docs/design-principles.md`).
 
 There are two kinds of page:
 
@@ -31,7 +31,7 @@ There are two kinds of page:
 - Use the words of the reader, not of the code. Product, service and file names are permitted (BigQuery, Cloud Run, Gemini, SQLite, `executives.json`). Internal names are not: ports, classes, modules, functions and the names of HLD building blocks (write "Input check" or "a check before the language model", not "Input guard"). General words such as "the agent" and "the sales warehouse" are permitted.
 - When the text of a page uses a glossary term (`CONTEXT.md`), such as Executive, Brand scope, Saved Report or Trio, explain it in plain words at its first use in the text of that page. Diagram labels and examples do not count as a first use. Do not link to `CONTEXT.md`.
 - Put the most useful information first: each page and each section starts with what the reader needs most.
-- Write about the product and what the reader gets. No site page names a requirement ID (R1–R8, AC-…, EX.…) or an acceptance criterion. Present each feature as what the reader gets, not as an answer to the assignment. A feature headline starts with the name of the feature that a reader knows, then a short benefit: "Tracing and metrics: see every step".
+- Write about the product and what the reader gets. No site page names a requirement ID (R1–R8, AC-…, EX.…) or an acceptance criterion. Present each feature as what the reader gets, not as an answer to a requirement. A feature headline starts with the name of the feature that a reader knows, then a short benefit: "Tracing and metrics: see every step".
 
 ### Facts
 

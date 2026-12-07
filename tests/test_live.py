@@ -1,4 +1,4 @@
-"""Opt-in tests against the reviewer project: `uv run pytest --live`.
+"""Opt-in tests against the developer project: `uv run pytest --live`.
 
 They need GOOGLE_API_KEY and GOOGLE_CLOUD_PROJECT in .env, and ADC as dca-agent.
 """
